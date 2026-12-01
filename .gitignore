@@ -1,11 +1,16 @@
-# Linux kernel module build artifacts
-*.ko
+# Linux Kernel Module build files
 *.o
+*.ko
 *.mod
 *.mod.c
-*.mod.o
 *.symvers
 Module.symvers
 modules.order
+
+# Kbuild generated files
 .*.cmd
-.tmp_versions/
+.*.d
+
+# Temporary files
+*.tmp
+*.swp
