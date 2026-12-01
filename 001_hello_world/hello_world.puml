@@ -1,0 +1,50 @@
+@startuml
+
+title Writing and Building the Hello World Kernel Module
+
+actor Developer
+
+participant "hello.c" as Source
+participant "Makefile" as BuildFile
+participant "Terminal" as Terminal
+
+participant "GNU Make" as Make
+
+participant "Kbuild" as Kbuild
+
+participant "Linux Kernel" as Kernel
+
+Developer -> Source: Write module source
+note right of Source
+  hello_init(): runs when loaded
+  hello_exit(): runs when unloaded
+  module_init(hello_init)
+  module_exit(hello_exit)
+  MODULE_LICENSE("GPL")
+end note
+
+Developer -> BuildFile: Add build instructions
+note right of BuildFile
+  obj-m = hello.o
+  KDIR := /lib/modules/$(shell uname -r)/build
+  all: build modules via Kbuild
+  clean: remove generated files
+end note
+
+Developer -> Terminal: make
+Terminal -> Make: Read Makefile
+Make -> Kbuild: Build hello.o from hello.c
+Kbuild --> Make: Produce hello.ko
+Make --> Terminal: Build complete
+
+Developer -> Terminal: sudo insmod hello.ko
+Terminal -> Kernel: Load module
+Kernel -> Kernel: Call hello_init()
+Kernel --> Terminal: Log module loaded
+
+Developer -> Terminal: sudo rmmod hello
+Terminal -> Kernel: Unload module
+Kernel -> Kernel: Call hello_exit()
+Kernel --> Terminal: Log module unloaded
+
+@enduml
