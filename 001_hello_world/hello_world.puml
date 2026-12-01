@@ -16,35 +16,35 @@ participant "Linux Kernel" as Kernel
 
 Developer -> Source: Write module source
 note right of Source
-  hello_init(): runs when loaded
-  hello_exit(): runs when unloaded
-  module_init(hello_init)
-  module_exit(hello_exit)
-  MODULE_LICENSE("GPL")
+  Include Linux module headers.
+  hello_init() logs a message and returns 0.
+  hello_exit() logs a message during unload.
+  Register with module_init() and module_exit().
+  Add MODULE_LICENSE("GPL") and module metadata.
 end note
 
 Developer -> BuildFile: Add build instructions
 note right of BuildFile
   obj-m = hello.o
   KDIR := /lib/modules/$(shell uname -r)/build
-  all: build modules via Kbuild
-  clean: remove generated files
+  all: $(MAKE) -C $(KDIR) M=$(PWD) modules
+  clean: $(MAKE) -C $(KDIR) M=$(PWD) clean
 end note
 
 Developer -> Terminal: make
 Terminal -> Make: Read Makefile
-Make -> Kbuild: Build hello.o from hello.c
-Kbuild --> Make: Produce hello.ko
+Make -> Kbuild: Build hello.o using hello.c
+Kbuild --> Make: Create hello.ko
 Make --> Terminal: Build complete
 
 Developer -> Terminal: sudo insmod hello.ko
 Terminal -> Kernel: Load module
-Kernel -> Kernel: Call hello_init()
+Kernel -> Kernel: Run hello_init()
 Kernel --> Terminal: Log module loaded
 
 Developer -> Terminal: sudo rmmod hello
 Terminal -> Kernel: Unload module
-Kernel -> Kernel: Call hello_exit()
+Kernel -> Kernel: Run hello_exit()
 Kernel --> Terminal: Log module unloaded
 
 @enduml
